@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 
 # Local checkpoints and training artifacts
-models/
+/models/
 models.zip
 *.pt
 *.pth
@@ -23,6 +23,7 @@ src/result*/
 *.zip
 *.md
 !README.md
+!docs/**/*.md
 /*.py
 
 # Generated figures and notebooks checkpoints
