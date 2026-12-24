@@ -1,0 +1,7 @@
+# Standard GPT-2 architecture reported in the paper, p. 22.
+# https://arxiv.org/pdf/2605.28705#page=22
+model:
+    family: gpt2
+    n_embd: 256
+    n_layer: 12
+    n_head: 8

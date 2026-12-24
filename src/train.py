@@ -1,5 +1,6 @@
 import os
 from random import randint
+import shlex
 import uuid
 
 from quinine import QuinineArgumentParser
@@ -159,6 +160,21 @@ def main(args):
 
     if not args.test_run:
         _ = get_run_metrics(args.out_dir)  # precompute metrics for eval
+        task = args.training.task
+        if task == "linear_regression":
+            command = [
+                "python", "src/multi_task_experiments.py",
+                "--model_path", args.out_dir, "--experiment", "context-length",
+            ]
+        else:
+            command = [
+                "python", "src/task_family_experiments.py",
+                "--task_model_pairs", f"{task}:{args.out_dir}",
+                "--output_dir", f"results/{task}",
+            ]
+        print(f"Saved checkpoint in {args.out_dir}")
+        print("Run from the repository root to evaluate this checkpoint")
+        print(shlex.join(command))
 
 
 if __name__ == "__main__":
