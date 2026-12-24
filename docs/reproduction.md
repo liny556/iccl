@@ -2,26 +2,12 @@
 
 [Paper](https://arxiv.org/abs/2605.28705) · [Repository overview](../README.md)
 
-Run commands from the repository root in a Bash-compatible shell. The
-[Qwen2.5 evaluation](#qwen25-evaluation) is independent of synthetic training.
-For synthetic experiments, start with [a checkpoint](#training-and-checkpoints)
-and choose a [sweep](#synthetic-sweeps), the [theory comparison](#fixed-weights)
-or the [task-family comparison](#task-families).
-
-## Paper index
-
-| Paper result | Where to start | Coverage |
-| --- | --- | --- |
-| [Figure 1](https://arxiv.org/pdf/2605.28705#page=8) | [Context length](#synthetic-sweeps) and [fixed weights](#fixed-weights) | The two sweeps give raw empirical MSE and the fixed-weight theory terms. |
-| [Figure 2](https://arxiv.org/pdf/2605.28705#page=8) | [Task similarity](#synthetic-sweeps) | The sweep saves raw MSE by angle. Figures 1 and 2 use normalized values. |
-| [Figure 3](https://arxiv.org/pdf/2605.28705#page=9) | [Task order](#synthetic-sweeps) | The CLI reports position-wise MSE only. The paper also compares forgetting across permutations of the same task set. |
-| [Figure 4](https://arxiv.org/pdf/2605.28705#page=14) | [Training](#training-and-checkpoints) | Full training logs `overall_loss` to Weights & Biases when enabled. The supplied config covers the standard model. |
-| [Figure 5](https://arxiv.org/pdf/2605.28705#page=22) | [Forgetting evaluation](../src/multi_task_eval.py) | The Python function `eval_multi_task_model` accepts `eval_forgetting=True`. The CLI sweeps leave it disabled. |
-| [Table 2](https://arxiv.org/pdf/2605.28705#page=9) | [Qwen2.5 evaluation](#qwen25-evaluation) | The output includes both task accuracies and their changes. |
-| [Table 3](https://arxiv.org/pdf/2605.28705#page=23) | [Task families](#task-families) | The plotter scales raw MSE across all positions and context lengths within each family. |
-
-The plotting scripts produce diagnostic plots. Some paper panels require
-additional comparisons or normalization as indicated above.
+Run commands from the repository root in a Bash-compatible shell.
+The [real-world experiments](#real-world-experiments) use Qwen2.5 directly.
+For [synthetic experiments](#synthetic-experiments), start with a
+[trained checkpoint](#training-and-checkpoints). You can also compare
+[predictions under fixed task weights](#fixed-weights) or explore
+[different task families](#task-families).
 
 ## Environment
 
@@ -66,12 +52,12 @@ python src/real_world_llm_eval.py --dry_run_prompt --m_values 1
 python -m unittest discover -s tests -v
 ```
 
-## Qwen2.5 evaluation
+## Real-world experiments
 
-[real_world_llm_eval.py](../src/real_world_llm_eval.py) evaluates the Table 2
-protocol. Task A is SST-2 sentiment classification and task B is AG News topic
-classification. The first run needs access to the model and datasets unless
-they are already cached.
+[real_world_llm_eval.py](../src/real_world_llm_eval.py) evaluates how
+Qwen2.5-1.5B-Instruct handles two tasks in sequence. Task A is SST-2 sentiment
+classification and task B is AG News topic classification. The first run
+needs access to the model and datasets unless they are already cached.
 
 ```bash
 python src/real_world_llm_eval.py \
@@ -98,6 +84,8 @@ automatic device placement.
 
 The JSON stores the model reference, settings and one row per M. Each delta
 subtracts the corresponding single-task accuracy from the two-task accuracy.
+The change on AG News measures transfer from SST-2. A drop in SST-2 accuracy
+after the AG News examples indicates forgetting.
 Check `parse_failures` alongside the accuracies. The plotting command writes
 `qwen2_5_sst2_agnews_iccl_results_plot.pdf` beside the JSON.
 
@@ -140,7 +128,8 @@ python src/train.py --config src/conf/linear_regression.yaml --test_run true
 ```
 
 For full training, choose the command for each task family you need.
-The base config specifies 500,001 training steps per run.
+The base config specifies 500,001 training steps per run. With Weights &
+Biases enabled, the training script logs `overall_loss` throughout the run.
 
 ```bash
 python src/train.py --config src/conf/linear_regression.yaml
@@ -163,7 +152,7 @@ SPARSE=models/sparse_linear_regression/pretrained
 RELU=models/relu_2nn_regression/pretrained
 ```
 
-## Synthetic sweeps
+## Synthetic experiments
 
 [multi_task_experiments.py](../src/multi_task_experiments.py) uses the
 [prompt construction and evaluation code](../src/multi_task_eval.py).
@@ -180,22 +169,29 @@ python src/multi_task_experiments.py \
 python src/plot_paper_results.py results/context_length_sweep.json
 ```
 
-Change `--experiment` to select another row. The JSON files below go under
+Choose a value for `--experiment` below. The script writes the JSON file to
 `--output_dir`. Older numeric aliases still work and emit a warning.
 
-| Experiment | Old alias | Output | Interpretation |
-| --- | --- | --- | --- |
-| `context-length` | `6.2` | `context_length_sweep.json` | Varies M with five tasks |
-| `task-similarity` | `6.3` | `task_similarity_sweep.json` | Varies the angle parameter with a shared base weight |
-| `task-order` | `6.4` | `task_order_analysis.json` | Reports MSE by task position |
-| `num-tasks` | `6.5` | `number_of_tasks_sweep.json` | Varies task count T with M set to T |
-| `training-sample-size` | `6.1` | `training_sample_size_sweep.json` | Reuses a single checkpoint for every N |
-| `fixed-weight-context-length` | `6.2fw` | `fixed_weight_context_length_sweep.json` | Runs the [theory comparison](#fixed-weights) separately |
+| Experiment | Output | Interpretation |
+| --- | --- | --- |
+| `context-length` | `context_length_sweep.json` | Varies M with five tasks |
+| `task-similarity` | `task_similarity_sweep.json` | Varies the angle parameter with a shared base weight |
+| `task-order` | `task_order_analysis.json` | Reports MSE by task position |
+| `num-tasks` | `number_of_tasks_sweep.json` | Varies task count T with M set to T |
+| `training-sample-size` | `training_sample_size_sweep.json` | Reuses a single checkpoint for every N |
+| `fixed-weight-context-length` | `fixed_weight_context_length_sweep.json` | Runs the [theory comparison](#fixed-weights) separately |
 
 `--experiment all` runs the first five rows. The sample-size routine only
 labels repeated evaluations of the same checkpoint with different N values.
 Measuring the effect of training sample size requires separately trained
 checkpoints for each N.
+
+The context-length and similarity sweeps report raw mean squared error
+(MSE). The task-order experiment reports MSE by position. To compare
+forgetting across different task orders, evaluate multiple permutations
+of the same tasks. The Python function
+[`eval_multi_task_model`](../src/multi_task_eval.py) supports
+`eval_forgetting=True`. The command-line sweeps leave it disabled.
 
 [plot_paper_results.py](../src/plot_paper_results.py) saves
 `<input_stem>_plot.pdf` next to the input JSON. For example, after running
@@ -251,6 +247,8 @@ python src/plot_task_family_context_sweep.py \
   --output_dir results
 ```
 
-The [task-family plotter](../src/plot_task_family_context_sweep.py) writes
+The [task-family plotter](../src/plot_task_family_context_sweep.py) applies
+min-max normalization across all task positions and context lengths within
+each family. It writes
 `task_family_<name>_per_task_mse_vs_M.pdf` for normalized MSE and
 `task_family_<name>_per_task_mse_vs_M_raw.pdf` for raw MSE.
