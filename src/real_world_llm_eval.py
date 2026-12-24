@@ -1,9 +1,8 @@
 """Real-world ICCL evaluation with Qwen2.5 on SST-2 and AG News.
 
-This script implements the two-task protocol described in the paper:
 Task A is SST-2 sentiment classification and Task B is AG News topic
-classification. It reports Table 2 style baseline, ICCL/final, and delta
-metrics for each context length M.
+classification. The script reports each task's baseline accuracy,
+two-task accuracy and change in accuracy for each context length M.
 """
 
 from __future__ import annotations

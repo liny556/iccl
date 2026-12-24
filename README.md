@@ -8,17 +8,6 @@ What does a frozen model retain as it reads examples from several tasks in one
 prompt? We study generalization, interference, negative transfer, and forgetting
 using synthetic regression tasks and a two-task evaluation with Qwen2.5.
 
-The Table 2 experiment asks two questions about the same sequence of demonstrations.
-
-```mermaid
-flowchart LR
-  A["SST-2 examples"] --> B["AG News examples"]
-  B --> C["AG News query"]
-  B --> D["SST-2 query"]
-  C --> E["Measure transfer"]
-  D --> F["Measure forgetting"]
-```
-
 ## Quick start
 
 From the repository root, run the following command with Python 3.9. It uses
@@ -32,13 +21,13 @@ Both prompts contain one SST-2 example followed by one AG News example.
 The first asks for a news topic. The second returns to sentiment classification.
 The preview prints the prompts without scoring them.
 
-## Reproduce an experiment
+## Experiments
 
 | Experiment | What you need | What you get |
 | --- | --- | --- |
-| [Qwen2.5 evaluation · Table 2](docs/reproduction.md#qwen25-evaluation) | Qwen2.5-1.5B-Instruct, SST-2 and AG News | Baseline and two-task accuracies, differences and parsing failures |
-| [Synthetic sweeps](docs/reproduction.md#synthetic-sweeps) | One linear regression checkpoint | MSE by context length, task similarity, position or task count |
-| [Fixed weights · Theorem 4.3](docs/reproduction.md#fixed-weights) | One linear regression checkpoint | Empirical MSE and a per-task theoretical decomposition |
+| [Real-world experiments](docs/reproduction.md#real-world-experiments) | Qwen2.5-1.5B-Instruct, SST-2 and AG News | Baseline and two-task accuracies, differences and parsing failures |
+| [Synthetic experiments](docs/reproduction.md#synthetic-experiments) | One linear regression checkpoint | MSE by context length, task similarity, position or task count |
+| [Fixed weights](docs/reproduction.md#fixed-weights) | One linear regression checkpoint | Empirical MSE and a per-task theoretical decomposition |
 | [Task families](docs/reproduction.md#task-families) | One checkpoint per task family | Raw and normalized MSE plots |
 
 See [environment setup](docs/reproduction.md#environment) and

@@ -1,4 +1,4 @@
-"""Offline checks for the Table 2 prompt, parsers and summary metrics."""
+"""Offline checks for the SST-2 and AG News prompts, parsers and summary metrics."""
 
 import io
 import subprocess
